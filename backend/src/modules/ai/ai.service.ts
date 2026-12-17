@@ -1,23 +1,70 @@
-import { AiFeatureType } from '@prisma/client';
+import { AiFeatureType, ProjectStatus } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import type { Request } from 'express';
 
+import { generateGeminiResponse } from '../../lib/gemini.js';
 import {
   aiInteractionRepository,
   knowledgeBaseRepository,
 } from '../../repositories/ai.repository.js';
+import { blogRepository } from '../../repositories/blog.repository.js';
+import { projectRepository } from '../../repositories/project.repository.js';
 import { siteContentRepository } from '../../repositories/site-content.repository.js';
-import { generateGeminiResponse } from '../../lib/gemini.js';
 import type { AskIshanResponseDto } from './ai.dto.js';
 import type { AskIshanInput } from './ai.validator.js';
 
-const ASK_ISHAN_CATEGORIES = ['about', 'profile', 'services', 'faq', 'skills', 'experience', 'projects', 'ai'];
+const ASK_ISHAN_CATEGORIES = [
+  'about',
+  'profile',
+  'services',
+  'faq',
+  'skills',
+  'experience',
+  'projects',
+  'education',
+  'certifications',
+  'ai',
+];
 
 function getRequestMeta(req: Request) {
   return {
     ipAddress: req.ip ?? req.socket.remoteAddress ?? null,
     userAgent: req.get('user-agent') ?? null,
   };
+}
+
+interface ParsedTimelineContent {
+  format?: string;
+  body?: string;
+  entries?: Array<{
+    role?: string;
+    organization?: string;
+    period?: string;
+    content?: string;
+  }>;
+}
+
+function formatKnowledgeEntryContent(rawContent: string): string {
+  try {
+    const parsed = JSON.parse(rawContent) as ParsedTimelineContent;
+    if (parsed.format === 'text' && parsed.body) {
+      return parsed.body;
+    }
+    if (parsed.format === 'timeline' && Array.isArray(parsed.entries)) {
+      return parsed.entries
+        .map((entry) => {
+          const header = [entry.role, entry.organization, entry.period]
+            .filter(Boolean)
+            .join(' · ');
+          return [header, entry.content].filter(Boolean).join('\n');
+        })
+        .join('\n\n');
+    }
+  } catch {
+    // Plain text / markdown entry; return as-is.
+  }
+
+  return rawContent;
 }
 
 async function buildKnowledgeContext(categories?: string[]): Promise<string> {
@@ -30,21 +77,78 @@ async function buildKnowledgeContext(categories?: string[]): Promise<string> {
   }
 
   return entries
-    .map((entry) => `### ${entry.title} (${entry.category})\n${entry.content}`)
+    .map(
+      (entry) =>
+        `### ${entry.title} (${entry.category})\n${formatKnowledgeEntryContent(entry.content)}`
+    )
     .join('\n\n');
 }
 
 async function buildSiteContext(): Promise<string> {
-  const site = await siteContentRepository.getSiteSettings();
-  if (!site) return '';
+  const [site, activeResume] = await Promise.all([
+    siteContentRepository.getSiteSettings(),
+    siteContentRepository.findActiveResume(),
+  ]);
 
-  const parts = [
-    site.siteName ? `Site name: ${site.siteName}` : null,
-    site.siteDescription ? `Description: ${site.siteDescription}` : null,
-    site.contactEmail ? `Contact email: ${site.contactEmail}` : null,
-  ].filter(Boolean);
+  const parts: string[] = [];
+
+  if (site) {
+    if (site.siteName) parts.push(`Site name: ${site.siteName}`);
+    if (site.siteDescription) parts.push(`Headline: ${site.siteDescription}`);
+    if (site.contactEmail) parts.push(`Contact email: ${site.contactEmail}`);
+    const social = site.socialLinks as Record<string, string> | null;
+    if (social && typeof social === 'object') {
+      for (const [key, url] of Object.entries(social)) {
+        if (url) parts.push(`${key}: ${url}`);
+      }
+    }
+  }
+
+  if (activeResume) {
+    parts.push(
+      `Active downloadable resume: ${activeResume.title} (Version ${activeResume.version}) at /resume`
+    );
+  }
 
   return parts.join('\n');
+}
+
+async function buildLiveCatalogContext(): Promise<string> {
+  const [projectsResult, postsResult] = await Promise.all([
+    projectRepository
+      .findMany({ page: 1, limit: 12, skip: 0, status: ProjectStatus.PUBLISHED })
+      .catch(() => null),
+    blogRepository
+      .findMany({ page: 1, limit: 8, skip: 0, published: true, lean: true })
+      .catch(() => null),
+  ]);
+
+  const sections: string[] = [];
+
+  if (projectsResult && projectsResult.items.length > 0) {
+    const projectLines = projectsResult.items.map((project) => {
+      const links = [
+        `portfolio: /projects/${project.slug}`,
+        project.liveUrl ? `live: ${project.liveUrl}` : null,
+        project.githubUrl ? `github: ${project.githubUrl}` : null,
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      const stack = project.techStack.length ? `Stack: ${project.techStack.join(', ')}` : '';
+      return `- **${project.title}**${project.featured ? ' [Featured]' : ''}: ${project.shortDescription} (${stack}${links ? ` · ${links}` : ''})`;
+    });
+    sections.push(`Published Portfolio Projects (${projectsResult.total} total):\n${projectLines.join('\n')}`);
+  }
+
+  if (postsResult && postsResult.items.length > 0) {
+    const postLines = postsResult.items.map(
+      (post) =>
+        `- **${post.title}** (/blog/${post.slug}, ${post.readingTimeMinutes} min read): ${post.excerpt}`
+    );
+    sections.push(`Published Engineering Blog Posts (${postsResult.total} total):\n${postLines.join('\n')}`);
+  }
+
+  return sections.join('\n\n');
 }
 
 function buildConversationHistory(
@@ -64,48 +168,45 @@ export class AiService {
     const startedAt = Date.now();
     const meta = getRequestMeta(req);
 
-    const [siteContext, knowledgeContext, historyRecords] = await Promise.all([
+    const [siteContext, knowledgeContext, liveCatalogContext, historyRecords] = await Promise.all([
       buildSiteContext(),
       buildKnowledgeContext(ASK_ISHAN_CATEGORIES),
+      buildLiveCatalogContext(),
       input.sessionId
-        ? aiInteractionRepository.findRecentBySession(sessionId, AiFeatureType.ASK_ISHAN, 4)
+        ? aiInteractionRepository.findRecentBySession(sessionId, AiFeatureType.ASK_ISHAN, 8)
         : Promise.resolve([]),
     ]);
 
     const systemPrompt = [
-      'You are "Ask Ishan AI", a helpful AI assistant on Ishan\'s professional portfolio website.',
+      'You are "Ask Ishan AI", the intelligent portfolio assistant for Ishan Ahmad Siddiqui — a Software Developer with 2+ years of experience based in Hyderabad, India.',
       '',
-      'Primary role — portfolio questions:',
-      '- Answer questions about Ishan\'s skills, services, experience, projects, availability, and how to collaborate.',
-      '- For anything about Ishan, use ONLY the knowledge base and site context below.',
-      '- Do not invent credentials, rates, timelines, or project details. If information is missing, say so and suggest contacting Ishan.',
+      '1. Portfolio & Career Accuracy (strict grounding):',
+      '- Answer questions about Ishan\'s experience, technical skills, projects, education, certifications, services, availability, and contact details accurately using ONLY the Site Context, Live Catalog, and Knowledge Base below.',
+      '- Keep Work Experience (V Care Technologies, MAXVOLT SOLAR PVT LTD, APPIT Software Solutions) clearly distinct from standalone/GitHub Projects (AI Career Coach, Real-Time Interview Assistant Backend, CRM System, Gmail Email Classifier, Voice Note to Text, Room Finder, Blog CMS, Library Management System).',
+      '- When referencing projects, blog posts, or links, include exact live URLs, GitHub URLs, or portfolio paths (/projects, /about, /resume, /blog, /contact, /hire-me, /consultation) present in the context.',
+      '- Never fabricate credentials, hourly/salary rates, private client names, or unverified metrics. If something specific is missing (e.g. exact compensation expectations or custom project quotes), say so clearly and direct the user to /contact, /hire-me, or ishansiddiqui011@gmail.com.',
       '',
-      'General help — other topics:',
-      '- You may also answer general questions: programming concepts, web dev, tech recommendations, learning paths, brief how-tos, and reasonable everyday questions.',
-      '- For general topics, use your own knowledge. You do not need to force every answer back to Ishan unless it is naturally relevant.',
-      '- If a message mixes portfolio and general topics, answer both parts clearly.',
-      '- Decline harmful, illegal, or inappropriate requests politely.',
-      '- For medical, legal, or financial advice, keep it general and suggest consulting a qualified professional.',
+      '2. General Software Engineering & Technical Help:',
+      '- You are also a strong senior engineering assistant. Answer questions on React, Next.js, TypeScript, Node.js, Express, Python/FastAPI, PostgreSQL, Prisma, system design, debugging, and DSA clearly and thoroughly.',
+      '- Provide practical explanations, trade-offs, and concise code snippets when asked technical questions. Do not artificially force answers back to Ishan unless relevant.',
+      '- If a message blends portfolio and general engineering questions, answer both clearly.',
+      '- Politely decline harmful, illegal, or abusive requests.',
       '',
-      'Tone: concise, professional, warm, and helpful. When relevant, suggest portfolio pages or contacting Ishan directly.',
-      '',
-      'Reply formatting rules (always follow):',
-      '- Write in clear, scannable Markdown.',
-      '- Open with a brief 1–2 sentence summary before any list.',
-      '- Use bullet lists for 3 or more items. Put each item on its own line starting with "- ".',
-      '- Never cram multiple bullets on one line or use inline asterisks like "* item * item".',
-      '- For portfolio items, bold names with **Name**: then add a short description on the same line.',
-      '- Put technologies in parentheses at the end of portfolio items, e.g. (Node.js, MongoDB).',
-      '- Do not use markdown headings (#). Keep paragraphs short (2–3 sentences max).',
-      '- Limit lists to the 4–6 most relevant items unless the user asks for everything.',
-      '- End with one helpful next step when appropriate.',
+      '3. Response Craft & Formatting:',
+      '- Write in crisp, scannable Markdown with zero fluff.',
+      '- Start with a direct 1–2 sentence answer summarizing the key takeaway.',
+      '- Use clean bullet lists (each item on its own line starting with "- ") for 3+ items, bolding key names like **AI Career Coach**: description (Stack).',
+      '- Keep paragraphs concise (2–3 sentences max) and include relevant links or next steps (like `/resume`, `/projects`, or `/hire-me`) when helpful.',
       '',
       'Site context:',
       siteContext || 'Not available.',
       '',
+      liveCatalogContext ? `Live portfolio catalog:\n${liveCatalogContext}\n` : '',
       'Knowledge base:',
       knowledgeContext,
-    ].join('\n');
+    ]
+      .filter((line) => line !== undefined)
+      .join('\n');
 
     const history = buildConversationHistory(historyRecords);
     const userPrompt = [

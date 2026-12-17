@@ -77,6 +77,10 @@ async function generateWithModel(
   const model = getGeminiClient().getGenerativeModel({
     model: modelName,
     systemInstruction: options.systemPrompt,
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 1200,
+    },
   });
 
   const result = await model.generateContent(options.userPrompt);

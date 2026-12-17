@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Send, X } from 'lucide-react';
+import { Loader2, RotateCcw, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -12,11 +12,19 @@ import type { ChatMessage } from '@/features/ai/types/ai.types';
 import { cn } from '@/lib/utils';
 
 const STARTER_PROMPTS = [
-  'What services do you offer?',
-  'What kind of projects have you built?',
-  'Explain React hooks simply',
-  'How do I start a project with you?',
+  "Summarize Ishan's 2+ years of experience",
+  'Show featured GitHub projects & live demos',
+  'What is his FastAPI, Next.js & AI stack?',
+  'How can I hire or contact Ishan?',
+  'Explain JWT + RBAC middleware best practices',
 ];
+
+const WELCOME_MESSAGE: ChatMessage = {
+  id: 'welcome',
+  role: 'assistant',
+  content:
+    "Hi — I'm **Ask Ishan AI**. Ask me anything about Ishan's 2+ years of experience, GitHub projects, live demos, skills, or certifications — or ask general React, Next.js, FastAPI, and backend engineering questions.",
+};
 
 function createSessionId() {
   return crypto.randomUUID();
@@ -28,16 +36,9 @@ interface AskIshanChatProps {
 }
 
 export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
-  const [sessionId] = useState(createSessionId);
+  const [sessionId, setSessionId] = useState(createSessionId);
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      content:
-        "Hi, I'm Ask Ishan AI. Ask about Ishan's work, services, and projects — or general dev questions, learning tips, and more.",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
 
   const askMutation = useAskIshan();
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -53,6 +54,13 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
   }, [messages, askMutation.isPending, scrollToBottom]);
 
   const canSend = input.trim().length > 0 && !askMutation.isPending;
+
+  const resetChat = () => {
+    if (askMutation.isPending) return;
+    setSessionId(createSessionId());
+    setMessages([WELCOME_MESSAGE]);
+    setInput('');
+  };
 
   const submitMessage = async (message: string) => {
     const trimmed = message.trim();
@@ -74,7 +82,17 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
         { id: result.id, role: 'assistant', content: result.reply },
       ]);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to get a response');
+      const messageText =
+        error instanceof Error ? error.message : 'Failed to get a response';
+      toast.error(messageText);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `error-${Date.now()}`,
+          role: 'assistant',
+          content: `I couldn't reach the AI service right now (${messageText}). You can try again in a moment or reach Ishan directly at **ishansiddiqui011@gmail.com**.`,
+        },
+      ]);
     }
   };
 
@@ -88,24 +106,41 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
       <div className="flex items-center justify-between gap-3 border-b border-border bg-card/80 px-5 py-4 backdrop-blur-xl">
         <div className="min-w-0 flex-1">
           <p className="font-medium text-foreground">Ask Ishan AI</p>
-          <p className="text-xs text-muted-foreground">Portfolio-aware · General engineering help</p>
+          <p className="text-xs text-muted-foreground">
+            Live portfolio context · General engineering help
+          </p>
         </div>
-        {onClose ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 shrink-0"
-            aria-label="Close chat"
-            onClick={onClose}
-          >
-            <X className="h-4 w-4" strokeWidth={1.5} />
-          </Button>
-        ) : null}
+        <div className="flex items-center gap-1">
+          {messages.length > 1 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+              aria-label="Reset conversation"
+              title="Reset conversation"
+              onClick={resetChat}
+            >
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </Button>
+          ) : null}
+          {onClose ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 shrink-0"
+              aria-label="Close chat"
+              onClick={onClose}
+            >
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       <div
-        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-5"
         aria-live="polite"
         aria-relevant="additions"
       >
@@ -116,7 +151,7 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
           >
             <div
               className={cn(
-                'max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed',
+                'max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[85%]',
                 message.role === 'user'
                   ? 'bg-accent text-accent-foreground'
                   : 'border border-border bg-secondary/80 text-foreground backdrop-blur-md'
@@ -133,7 +168,7 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
 
         {askMutation.isPending ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin text-accent" />
             Thinking...
           </div>
         ) : null}
@@ -141,13 +176,13 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
       </div>
 
       {messages.length <= 1 ? (
-        <div className="flex flex-wrap gap-2 border-t border-border/60 bg-card px-5 py-3">
+        <div className="flex flex-wrap gap-2 border-t border-border bg-card/60 px-4 py-3 sm:px-5">
           {STARTER_PROMPTS.map((prompt) => (
             <button
               key={prompt}
               type="button"
               onClick={() => void submitMessage(prompt)}
-              className="rounded-full border border-border bg-background px-3 py-1.5 text-xs text-foreground transition-colors hover:border-accent/40 hover:bg-muted"
+              className="rounded-lg border border-border bg-secondary/60 px-3 py-1.5 text-left text-xs text-foreground transition-colors hover:border-accent/50 hover:bg-secondary"
             >
               {prompt}
             </button>
@@ -156,7 +191,7 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
       ) : null}
 
       <form
-        className="flex gap-3 border-t border-border/60 bg-card p-4"
+        className="flex gap-3 border-t border-border bg-card/70 p-4 backdrop-blur-xl"
         onSubmit={(event) => {
           event.preventDefault();
           void submitMessage(input);
@@ -165,9 +200,9 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
         <Textarea
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Ask about Ishan, projects, dev topics, or anything else..."
+          placeholder="Ask about Ishan's experience, projects, stack, or dev questions..."
           rows={2}
-          className="min-h-[52px] resize-none bg-background text-foreground"
+          className="min-h-[52px] resize-none bg-background/80 text-foreground"
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey) {
               event.preventDefault();
@@ -175,11 +210,11 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
             }
           }}
         />
-        <Button type="submit" disabled={!canSend} className="self-end">
+        <Button type="submit" variant="accent" disabled={!canSend} className="self-end">
           {askMutation.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4" strokeWidth={1.5} />
           )}
         </Button>
       </form>
