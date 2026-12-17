@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Send, Sparkles, X } from 'lucide-react';
+import { Loader2, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -78,23 +78,17 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
     }
   };
 
-  const isFloating = Boolean(onClose);
-
   return (
     <div
       className={cn(
-        'flex h-[min(720px,calc(100vh-12rem))] flex-col overflow-hidden rounded-2xl border border-border/60',
-        isFloating ? 'bg-card text-card-foreground shadow-2xl' : 'glass-panel',
+        'glass-panel flex h-[min(720px,calc(100vh-12rem))] flex-col overflow-hidden rounded-2xl',
         className
       )}
     >
-      <div className="flex items-center gap-3 border-b border-border/60 bg-card px-5 py-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-accent/10">
-          <Sparkles className="h-5 w-5 text-accent" />
-        </div>
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-card/80 px-5 py-4 backdrop-blur-xl">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-foreground">Ask Ishan AI</p>
-          <p className="text-xs text-muted-foreground">Portfolio-aware · General help too</p>
+          <p className="font-medium text-foreground">Ask Ishan AI</p>
+          <p className="text-xs text-muted-foreground">Portfolio-aware · General engineering help</p>
         </div>
         {onClose ? (
           <Button
@@ -105,13 +99,13 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
             aria-label="Close chat"
             onClick={onClose}
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </Button>
         ) : null}
       </div>
 
       <div
-        className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-card px-5 py-5"
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5"
         aria-live="polite"
         aria-relevant="additions"
       >
@@ -124,8 +118,8 @@ export function AskIshanChat({ className, onClose }: AskIshanChatProps = {}) {
               className={cn(
                 'max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed',
                 message.role === 'user'
-                  ? 'bg-accent text-white'
-                  : 'border border-border bg-muted text-foreground'
+                  ? 'bg-accent text-accent-foreground'
+                  : 'border border-border bg-secondary/80 text-foreground backdrop-blur-md'
               )}
             >
               {message.role === 'assistant' ? (

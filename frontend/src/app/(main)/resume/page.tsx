@@ -1,33 +1,29 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { FileText } from 'lucide-react';
 
 import { JsonLd } from '@/components/seo/json-ld';
-import { Button } from '@/components/ui/button';
+import { PROFILE } from '@/config/profile';
 import { PageHero } from '@/features/public/components/page-hero';
+import { InteractiveResume } from '@/features/public/components/resume/interactive-resume';
 import { ResumeViewer } from '@/features/public/components/resume/resume-viewer';
 import { ROUTES } from '@/constants/routes';
+import { resolveMediaUrl } from '@/lib/media-url';
+import { publicApi } from '@/lib/public-api';
 import { buildBreadcrumbSchema } from '@/lib/seo/json-ld';
 import { createStaticPageMetadata } from '@/lib/seo/page-metadata';
-import { publicApi } from '@/lib/public-api';
-import { resolveMediaUrl } from '@/lib/media-url';
 
 export async function generateMetadata(): Promise<Metadata> {
   return createStaticPageMetadata(
     ROUTES.resume,
     'Resume',
-    'View and download resume and professional background.'
+    `${PROFILE.name} — ${PROFILE.role} (${PROFILE.experienceYears} experience) resume and engineering background.`
   );
 }
 
 export default async function ResumePage() {
-  let resume = null;
-
-  try {
-    resume = await publicApi.getResume();
-  } catch {
-    // Resume may be unavailable during build or when CMS content is not seeded yet.
-  }
+  const [resume, site] = await Promise.all([
+    publicApi.getResume().catch(() => null),
+    publicApi.getSite().catch(() => null),
+  ]);
 
   const fileUrl = resume ? resolveMediaUrl(resume.fileUrl) : null;
 
@@ -40,24 +36,23 @@ export default async function ResumePage() {
         ])}
       />
       <PageHero
-        title="Experience on paper"
-        description="A concise overview of skills, experience, and the kind of work I take on."
+        eyebrow="Curriculum vitae"
+        title="Experience & engineering background"
+        description={`${PROFILE.experienceYears} building production web applications, REST/GraphQL APIs, Python/FastAPI microservices, and AI automation tools.`}
       />
 
-      <section className="container mx-auto px-4 pb-24">
-        <div className="glass-panel w-full rounded-2xl p-6 sm:p-8 lg:p-10">
-          {resume && fileUrl ? (
+      <section className="container mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 sm:pb-24">
+        {resume && fileUrl ? (
+          <div className="surface-card rounded-2xl p-6 sm:p-8 lg:p-10">
             <ResumeViewer resume={resume} fileUrl={fileUrl} />
-          ) : (
-            <div className="text-center text-sm text-muted-foreground">
-              <FileText className="mx-auto mb-4 h-8 w-8 text-muted-foreground" />
-              <p>No active resume is available yet.</p>
-              <p className="mt-2">Upload and activate a resume in the admin CMS to enable viewing.</p>
-              <Button asChild variant="outline" className="mt-6">
-                <Link href={ROUTES.contact}>Contact me instead</Link>
-              </Button>
-            </div>
-          )}
+          </div>
+        ) : null}
+
+        <div className="surface-card rounded-2xl p-6 sm:p-8 lg:p-10">
+          <InteractiveResume
+            githubUrl={site?.socialLinks?.github}
+            linkedinUrl={site?.socialLinks?.linkedin}
+          />
         </div>
       </section>
     </>

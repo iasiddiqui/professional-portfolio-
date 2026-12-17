@@ -1,14 +1,21 @@
-import Link from 'next/link';
-import { ArrowRight, Quote } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
+import { SpatialReveal, SpatialStagger, SpatialStaggerItem } from '@/components/3d/spatial-reveal';
+import { Tilt3DCard } from '@/components/3d/tilt-3d-card';
 import { JsonLd } from '@/components/seo/json-ld';
 import { Button } from '@/components/ui/button';
-import { BlogCard } from '@/features/public/components/blog-card';
-import { GridBackground } from '@/features/public/components/grid-background';
+import { PROFILE } from '@/config/profile';
+import { ROUTES } from '@/constants/routes';
+import { ArchitectureAndSkillsSection } from '@/features/public/components/home/architecture-and-skills-section';
+import { ExperienceShowcaseSection } from '@/features/public/components/home/experience-showcase-section';
+import { HomeHero } from '@/features/public/components/home/home-hero';
+import { ImpactMetricsSection } from '@/features/public/components/home/impact-metrics-section';
+import { ResumeCaseStudiesGrid } from '@/features/public/components/home/resume-case-studies-grid';
 import { ProjectCard } from '@/features/public/components/project-card';
 import { SectionHeading } from '@/features/public/components/section-heading';
-import { ROUTES } from '@/constants/routes';
+import { publicApi } from '@/lib/public-api';
 import {
   buildOrganizationSchema,
   buildPersonSchema,
@@ -16,19 +23,22 @@ import {
 } from '@/lib/seo/json-ld';
 import { createStaticPageMetadata } from '@/lib/seo/page-metadata';
 import { getSeoSiteConfig } from '@/lib/seo/site-config';
-import { publicApi } from '@/lib/public-api';
+import { getInitials } from '@/utils/string';
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSeoSiteConfig();
-  return createStaticPageMetadata(ROUTES.home, site.siteName, site.description);
+  return createStaticPageMetadata(
+    ROUTES.home,
+    site.siteName || PROFILE.name,
+    site.description || PROFILE.summary
+  );
 }
 
 export default async function HomePage() {
   const siteConfig = await getSeoSiteConfig();
-  const [site, featuredProjects, recentPosts, testimonials] = await Promise.all([
+  const [site, featuredProjects, testimonials] = await Promise.all([
     publicApi.getSite().catch(() => null),
     publicApi.listProjects({ limit: 3, featured: true }).catch(() => null),
-    publicApi.listBlogPosts({ limit: 3 }).catch(() => null),
     publicApi.getTestimonials().catch(() => []),
   ]);
 
@@ -48,129 +58,129 @@ export default async function HomePage() {
         ]}
       />
 
-      <GridBackground>
-        <section className="container mx-auto px-4 pb-20 pt-24 sm:pt-28">
-          <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-4xl font-semibold tracking-tight text-gradient sm:text-6xl lg:text-7xl">
-              {site?.siteName ?? 'Portfolio'}
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {site?.siteDescription ??
-                'Premium software experiences crafted with precision, performance, and product thinking.'}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Button asChild size="lg">
-                <Link href={ROUTES.projects}>
-                  View projects
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href={ROUTES.contact}>Start a project</Link>
-              </Button>
-            </div>
-          </div>
-        </section>
-      </GridBackground>
+      <HomeHero
+        siteName={site?.siteName}
+        contactEmail={site?.contactEmail}
+        socialLinks={site?.socialLinks}
+      />
 
-      <section className="container mx-auto px-4 py-20">
+      <ImpactMetricsSection />
+
+      <ExperienceShowcaseSection />
+
+      <ArchitectureAndSkillsSection />
+
+      <section className="container mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            eyebrow="Selected Work"
+            eyebrow="Selected work"
             title="Featured projects"
-            description="Production-grade builds across web apps, platforms, and internal tools."
+            description="Full-stack AI platforms, real-time WebSocket backends, and open-source builds from GitHub."
           />
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" className="w-fit">
             <Link href={ROUTES.projects}>
               All projects
-              <ArrowRight className="ml-2 h-4 w-4" />
+              <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.5} />
             </Link>
           </Button>
         </div>
 
         {projects.length > 0 ? (
-          <div className="grid gap-6 lg:grid-cols-3">
+          <SpatialStagger className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <SpatialStaggerItem key={project.id}>
+                <ProjectCard project={project} />
+              </SpatialStaggerItem>
             ))}
-          </div>
+          </SpatialStagger>
         ) : (
-          <div className="glass-panel rounded-2xl p-10 text-center text-sm text-muted-foreground">
-            Published projects will appear here once they are live in the CMS.
-          </div>
+          <ResumeCaseStudiesGrid />
         )}
       </section>
 
-      <section className="border-y border-border/60 bg-muted/20 py-20">
-        <div className="container mx-auto px-4">
+      {testimonials.length > 0 ? (
+        <section className="border-t border-border/70 bg-muted/20 py-14 sm:py-20">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
-              eyebrow="Writing"
-              title="Latest from the blog"
-              description="Notes on engineering, product, and building in production."
+              eyebrow="Peer & team feedback"
+              title="Trusted by product & engineering teams"
+              description="What engineering leads, clients, and collaborators say across 2+ years of shipping production web platforms."
             />
-            <Button asChild variant="ghost">
-              <Link href={ROUTES.blog}>
-                Read the blog
-                <ArrowRight className="ml-2 h-4 w-4" />
+            <Button asChild variant="ghost" className="w-fit">
+              <Link href={ROUTES.contact}>
+                Work together
+                <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.5} />
               </Link>
             </Button>
           </div>
 
-          {(recentPosts?.items.length ?? 0) > 0 ? (
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {recentPosts!.items.map((post) => (
-                <BlogCard key={post.id} post={post} />
-              ))}
-            </div>
-          ) : (
-            <div className="glass-panel rounded-2xl p-10 text-center text-sm text-muted-foreground">
-              Published blog posts will appear here.
-            </div>
-          )}
-        </div>
-      </section>
-
-      {testimonials.length > 0 ? (
-        <section className="container mx-auto px-4 py-20">
-          <SectionHeading
-            eyebrow="Testimonials"
-            title="Trusted by teams"
-            description="Feedback from collaborators and clients."
-            align="center"
-          />
-          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <SpatialStagger className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {testimonials.map((testimonial) => (
-              <article key={testimonial.id} className="glass-panel rounded-2xl p-6">
-                <Quote className="mb-4 h-5 w-5 text-accent" />
-                <p className="text-sm leading-relaxed text-muted-foreground">{testimonial.content}</p>
-                <div className="mt-5 border-t border-border/60 pt-4">
-                  <p className="font-medium">{testimonial.clientName}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {[testimonial.designation, testimonial.company].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-              </article>
+              <SpatialStaggerItem key={testimonial.id}>
+                <Tilt3DCard className="p-6">
+                  <article className="flex h-full flex-col justify-between gap-5">
+                    <div className="space-y-3">
+                      {testimonial.rating ? (
+                        <p className="font-mono text-xs text-accent tabular-nums">
+                          {testimonial.rating}.0 / 5.0
+                        </p>
+                      ) : null}
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        {testimonial.content}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 border-t border-border pt-4">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary font-mono text-xs font-medium text-foreground">
+                        {getInitials(testimonial.clientName)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-foreground">
+                          {testimonial.clientName}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {[testimonial.designation, testimonial.company].filter(Boolean).join(' · ')}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                </Tilt3DCard>
+              </SpatialStaggerItem>
             ))}
+          </SpatialStagger>
           </div>
         </section>
       ) : null}
 
-      <section className="container mx-auto px-4 pb-24">
-        <div className="glass-panel relative overflow-hidden rounded-3xl px-6 py-12 sm:px-10 sm:py-14">
-          <div aria-hidden className="absolute inset-0 linear-glow opacity-70" />
-          <div className="relative mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              Ready to build something exceptional?
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              Tell me about your product, timeline, and goals. I typically respond within one business day.
-            </p>
-            <Button asChild size="lg" className="mt-8">
-              <Link href={ROUTES.contact}>Get in touch</Link>
-            </Button>
+      <section className="container mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-24">
+        <SpatialReveal>
+          <div className="glass-panel rounded-2xl p-6 sm:p-12">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-xl space-y-2.5">
+                <p className="font-mono text-xs text-accent">Open to opportunities</p>
+                <h2 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+                  Let&apos;s build reliable software together
+                </h2>
+                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Looking for a full-stack engineer experienced with React, Next.js, Node.js,
+                  FastAPI, and AI integrations? Reach out directly or explore Ask Ishan AI.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" variant="accent" className="h-11 rounded-lg px-6">
+                  <Link href={ROUTES.contact}>
+                    Get in touch
+                    <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.5} />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg" className="h-11 rounded-lg bg-card/60 px-5 backdrop-blur-md">
+                  <Link href={ROUTES.askIshan}>Ask Ishan AI</Link>
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
+        </SpatialReveal>
       </section>
     </>
   );

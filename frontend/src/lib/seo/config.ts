@@ -2,10 +2,10 @@ import { APP_URL } from '@/constants/api';
 import { resolveAbsoluteMediaUrl } from '@/lib/media-url';
 
 export const SEO_DEFAULTS = {
-  siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? 'Portfolio',
+  siteName: process.env.NEXT_PUBLIC_SITE_NAME ?? 'Ishan Ahmad Siddiqui',
   description:
     process.env.NEXT_PUBLIC_SITE_DESCRIPTION ??
-    'Professional portfolio showcasing projects, blog, and services.',
+    'Software Developer with 2+ years of experience building production React, Next.js, Node.js, Python/FastAPI, and PostgreSQL systems.',
   locale: 'en_US',
   twitterHandle: process.env.NEXT_PUBLIC_TWITTER_HANDLE,
   defaultImagePath: process.env.NEXT_PUBLIC_OG_IMAGE ?? '/og-default.svg',

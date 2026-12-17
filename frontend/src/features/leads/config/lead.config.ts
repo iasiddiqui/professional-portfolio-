@@ -12,10 +12,10 @@ export const LEAD_STATUS_OPTIONS = Object.entries(LEAD_STATUS_LABELS).map(
 );
 
 export const LEAD_STATUS_COLORS: Record<LeadStatus, string> = {
-  NEW: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  CONTACTED: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-  IN_PROGRESS: 'bg-violet-500/10 text-violet-600 dark:text-violet-400',
-  CLOSED: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+  NEW: 'border border-accent/35 bg-accent/15 text-accent',
+  CONTACTED: 'border border-border bg-secondary text-foreground',
+  IN_PROGRESS: 'border border-foreground/25 bg-foreground/10 text-foreground',
+  CLOSED: 'border border-border bg-muted text-muted-foreground',
 };
 
 export const LEAD_SOURCE_LABELS: Record<LeadSource, string> = {
@@ -29,9 +29,9 @@ export const LEAD_SOURCE_OPTIONS = Object.entries(LEAD_SOURCE_LABELS).map(
 );
 
 export const LEAD_SOURCE_COLORS: Record<LeadSource, string> = {
-  CONTACT: 'bg-slate-500/10 text-slate-600 dark:text-slate-400',
-  HIRE_ME: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
-  CONSULTATION: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400',
+  CONTACT: 'border border-border bg-muted text-muted-foreground',
+  HIRE_ME: 'border border-accent/35 bg-accent/10 text-accent',
+  CONSULTATION: 'border border-border bg-secondary text-foreground',
 };
 
 export const LEAD_MODULE_CONFIG = {

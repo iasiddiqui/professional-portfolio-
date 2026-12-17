@@ -8,17 +8,23 @@ interface AdminNavSectionProps {
   section: AdminNavSection;
   collapsed?: boolean;
   onNavigate?: () => void;
+  isFirst?: boolean;
 }
 
-export function AdminNavSectionGroup({ section, collapsed = false, onNavigate }: AdminNavSectionProps) {
+export function AdminNavSectionGroup({
+  section,
+  collapsed = false,
+  onNavigate,
+  isFirst = false,
+}: AdminNavSectionProps) {
   return (
-    <div className="space-y-1">
+    <div className={cn(!isFirst && 'mt-6')}>
       {section.title && !collapsed ? (
-        <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="mb-2 px-3 text-xs font-medium text-muted-foreground">
           {section.title}
         </p>
       ) : null}
-      <div className={cn('space-y-1', collapsed && section.title && 'pt-2')}>
+      <div className={cn('space-y-0.5', collapsed && section.title && 'pt-2')}>
         {section.items.map((item) => (
           <AdminNavItemLink
             key={item.id}

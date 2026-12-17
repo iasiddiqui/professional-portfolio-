@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return createStaticPageMetadata(
     ROUTES.contact,
     'Contact',
-    'Start a project or reach out for collaboration.'
+    'Start a project or reach out for full-stack engineering roles and collaboration.'
   );
 }
 
@@ -30,11 +30,12 @@ export default async function ContactPage() {
         ])}
       />
       <PageHero
-        title="Let's build something great"
-        description="Share your project goals and timeline. I'll follow up with availability, next steps, and how we can work together."
+        eyebrow="Get in touch"
+        title="Let's build something reliable"
+        description="Share your role, project scope, or timeline. I typically reply within one business day."
       />
 
-      <section className="container mx-auto w-full space-y-14 px-4 pb-24">
+      <section className="container mx-auto max-w-7xl space-y-14 px-4 py-14 sm:px-6 sm:pb-24">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start">
           <ContactForm />
           <ContactSidebar contactEmail={site?.contactEmail} socialLinks={site?.socialLinks} />

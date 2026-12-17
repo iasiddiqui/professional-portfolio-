@@ -1,5 +1,3 @@
-import { Briefcase, GraduationCap, Sparkles, UserRound } from 'lucide-react';
-
 import { getTimelineSectionKind } from '@/features/about/config/about.config';
 import { parseAboutContent } from '@/features/about/lib/about-content';
 import type { PublicAboutSection } from '@/features/public/types/public.types';
@@ -47,12 +45,9 @@ export function AboutPageSections({ sections }: AboutPageSectionsProps) {
           <AboutIntro title={introSection.title} body={parsedIntro.body} />
         ) : introSection ? (
           <section className="glass-panel rounded-2xl p-6 sm:p-8">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10">
-                <UserRound className="h-5 w-5 text-accent" />
-              </div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{introSection.title}</h2>
-            </div>
+            <h2 className="mb-4 text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              {introSection.title}
+            </h2>
             <ContentRenderer content={introSection.content} className="text-muted-foreground" />
           </section>
         ) : null}
@@ -74,15 +69,12 @@ export function AboutPageSections({ sections }: AboutPageSectionsProps) {
                 );
               }
 
-              const Icon = kind === 'education' ? GraduationCap : kind === 'experience' ? Briefcase : Sparkles;
-
               return (
                 <AboutTimelineSection
                   key={section.id}
                   title={section.title}
                   entries={parsed.entries}
                   kind={kind}
-                  icon={Icon}
                 />
               );
             })}

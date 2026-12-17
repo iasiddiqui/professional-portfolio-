@@ -1,43 +1,34 @@
 import type { LucideIcon } from 'lucide-react';
 
+import { SpatialReveal } from '@/components/3d/spatial-reveal';
 import type { TimelineSectionKind } from '@/features/about/config/about.config';
 import type { AboutTimelineEntry } from '@/features/about/types/about-content.types';
 import { AboutTimeline } from '@/features/public/components/about/about-timeline';
-import { cn } from '@/lib/utils';
 
 interface AboutTimelineSectionProps {
   title: string;
   entries: AboutTimelineEntry[];
   kind: TimelineSectionKind;
-  icon: LucideIcon;
+  icon?: LucideIcon;
 }
 
 const SECTION_COPY: Record<TimelineSectionKind, string | undefined> = {
-  experience: 'Roles, companies, and the work that shaped my engineering journey.',
-  education: 'Degrees, institutions, and academic foundations.',
+  experience: 'Production software engineering roles, integrations, and systems built.',
+  education: 'Degrees, institutions, and engineering certifications.',
   generic: undefined,
 };
 
-export function AboutTimelineSection({ title, entries, kind, icon: Icon }: AboutTimelineSectionProps) {
+export function AboutTimelineSection({ title, entries, kind }: AboutTimelineSectionProps) {
   return (
-    <section
-      className="glass-panel rounded-2xl p-6 sm:p-8"
-      aria-labelledby={`about-section-${title.replace(/\s+/g, '-').toLowerCase()}`}
-    >
-      <div className="mb-8 flex items-start gap-4 border-b border-border/50 pb-6">
-        <div
-          className={
-            kind === 'experience'
-              ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent/20 bg-accent/10'
-              : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/40'
-          }
-        >
-          <Icon className={cn('h-5 w-5', kind === 'experience' ? 'text-accent' : 'text-foreground/80')} />
-        </div>
-        <div>
+    <SpatialReveal>
+      <section
+        className="glass-panel rounded-2xl p-5 sm:p-8"
+        aria-labelledby={`about-section-${title.replace(/\s+/g, '-').toLowerCase()}`}
+      >
+        <div className="mb-8 border-b border-border pb-5">
           <h2
             id={`about-section-${title.replace(/\s+/g, '-').toLowerCase()}`}
-            className="text-xl font-semibold tracking-tight text-gradient sm:text-2xl"
+            className="text-xl font-medium tracking-tight text-foreground sm:text-2xl"
           >
             {title}
           </h2>
@@ -45,9 +36,9 @@ export function AboutTimelineSection({ title, entries, kind, icon: Icon }: About
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{SECTION_COPY[kind]}</p>
           ) : null}
         </div>
-      </div>
 
-      <AboutTimeline entries={entries} kind={kind} />
-    </section>
+        <AboutTimeline entries={entries} kind={kind} />
+      </section>
+    </SpatialReveal>
   );
 }

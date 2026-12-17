@@ -1,16 +1,16 @@
 'use client';
 
-import { FileText, FolderKanban } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 
+import { Tilt3DCard } from '@/components/3d/tilt-3d-card';
 import { ErrorState } from '@/components/common/error-state';
 import { Loader } from '@/components/common/loader';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { MODULE_PERMISSIONS } from '@/constants/permissions';
+import { ROUTES } from '@/constants/routes';
+import { useAuth } from '@/features/auth/providers/auth-provider';
 import { useBlogPosts } from '@/features/blog/hooks/use-blog';
 import { useProjects } from '@/features/projects/hooks/use-projects';
-import { ROUTES } from '@/constants/routes';
-import { MODULE_PERMISSIONS } from '@/constants/permissions';
-import { useAuth } from '@/features/auth/providers/auth-provider';
 import { cn } from '@/lib/utils';
 
 interface AdminContentStatsWidgetsProps {
@@ -55,19 +55,17 @@ export function AdminContentStatsWidgets({ className }: AdminContentStatsWidgets
     canViewProjects
       ? {
           key: 'projects',
-          label: 'Total Projects',
+          label: 'CMS Projects',
           value: projectsQuery.data?.pagination.total ?? 0,
           href: ROUTES.admin.projects,
-          icon: FolderKanban,
         }
       : null,
     canViewBlog
       ? {
           key: 'blog',
-          label: 'Total Blog Posts',
+          label: 'Blog Posts',
           value: blogQuery.data?.pagination.total ?? 0,
           href: ROUTES.admin.blog,
-          icon: FileText,
         }
       : null,
   ].filter(Boolean) as Array<{
@@ -75,32 +73,25 @@ export function AdminContentStatsWidgets({ className }: AdminContentStatsWidgets
     label: string;
     value: number;
     href: string;
-    icon: typeof FolderKanban;
   }>;
 
   return (
     <div className={cn('grid gap-4 sm:grid-cols-2', className)}>
-      {widgets.map((widget) => {
-        const Icon = widget.icon;
-
-        return (
-          <Link key={widget.key} href={widget.href}>
-            <Card className="transition-colors hover:border-accent/50 hover:bg-muted/30">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {widget.label}
-                </CardTitle>
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10">
-                  <Icon className="h-4 w-4 text-accent" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-3xl font-bold tracking-tight">{widget.value}</p>
-              </CardContent>
-            </Card>
-          </Link>
-        );
-      })}
+      {widgets.map((widget) => (
+        <Link key={widget.key} href={widget.href} className="block">
+          <Tilt3DCard maxTilt={2.5} className="p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="font-mono text-xs text-muted-foreground">{widget.label}</p>
+                <p className="text-3xl font-medium tracking-tight text-foreground tabular-nums">
+                  {widget.value}
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+            </div>
+          </Tilt3DCard>
+        </Link>
+      ))}
     </div>
   );
 }

@@ -1,42 +1,38 @@
 import Link from 'next/link';
-import { ArrowRight, CalendarDays, Mail } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
+import { SpatialReveal } from '@/components/3d/spatial-reveal';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 
 export function AboutCtaBand() {
   return (
-    <section className="glass-panel relative overflow-hidden rounded-2xl p-6 sm:p-8">
-      <div className="absolute inset-0 linear-glow opacity-70" aria-hidden />
-      <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="max-w-xl">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Let&apos;s collaborate
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-gradient sm:text-3xl">
-            Open to meaningful product work
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Whether you need a full-stack build, a consultation, or a long-term engineering partner —
-            I&apos;d love to hear about your project.
-          </p>
+    <SpatialReveal>
+      <section className="glass-panel rounded-2xl p-6 sm:p-8 lg:p-10">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-xl space-y-2">
+            <p className="font-mono text-xs text-accent">Collaborate</p>
+            <h2 className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              Open to meaningful engineering work
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Looking for a developer to build full-stack web apps, microservices, API integrations,
+              or AI workflows? Let&apos;s talk about your roadmap.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:min-w-[200px]">
+            <Button asChild variant="accent" className="w-full">
+              <Link href={ROUTES.hireMe}>
+                Hire me
+                <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.5} />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="w-full bg-card/60 backdrop-blur-md">
+              <Link href={ROUTES.consultation}>Book consultation</Link>
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-col gap-3 sm:min-w-[220px]">
-          <Button asChild variant="accent" className="w-full sm:w-auto">
-            <Link href={ROUTES.hireMe}>
-              <Mail className="mr-2 h-4 w-4" />
-              Hire me
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className="w-full sm:w-auto">
-            <Link href={ROUTES.consultation}>
-              <CalendarDays className="mr-2 h-4 w-4" />
-              Book consultation
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </section>
+      </section>
+    </SpatialReveal>
   );
 }

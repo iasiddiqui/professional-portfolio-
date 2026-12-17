@@ -22,20 +22,31 @@ export function AdminNavItemLink({ item, collapsed = false, onNavigate }: AdminN
       href={item.href}
       onClick={onNavigate}
       className={cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+        'relative flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm font-medium transition-colors duration-150',
         isActive
-          ? 'bg-accent text-accent-foreground'
-          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-        collapsed && 'justify-center px-2'
+          ? 'bg-secondary text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+          : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+        collapsed && 'justify-center px-0'
       )}
       title={collapsed ? item.label : undefined}
     >
-      <Icon className="h-4 w-4 shrink-0" />
+      {isActive && !collapsed ? (
+        <span
+          className="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-accent"
+          aria-hidden
+        />
+      ) : null}
+      <Icon
+        className={cn('h-4 w-4 shrink-0', isActive ? 'text-accent' : 'text-muted-foreground')}
+        strokeWidth={1.5}
+      />
       {!collapsed && (
         <>
           <span className="flex-1 truncate">{item.label}</span>
           {item.badge ? (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs">{item.badge}</span>
+            <span className="rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+              {item.badge}
+            </span>
           ) : null}
         </>
       )}

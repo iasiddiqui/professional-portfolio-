@@ -1,8 +1,9 @@
 import Link from 'next/link';
 
+import { PROFILE } from '@/config/profile';
+import { ROUTES } from '@/constants/routes';
 import { VisitorCount } from '@/features/public/components/visitor-count';
 import { publicNavigation } from '@/features/public/config/navigation';
-import { ROUTES } from '@/constants/routes';
 
 interface SiteFooterProps {
   siteName?: string;
@@ -11,39 +12,52 @@ interface SiteFooterProps {
 }
 
 export function SiteFooter({
-  siteName = 'Portfolio',
-  contactEmail,
+  siteName = PROFILE.name,
+  contactEmail = PROFILE.email,
   socialLinks,
 }: SiteFooterProps) {
-  const socialEntries = socialLinks ? Object.entries(socialLinks) : [];
+  const email = contactEmail || PROFILE.email;
+  const mergedSocials: Record<string, string> = {
+    github: PROFILE.githubUrl,
+    linkedin: PROFILE.linkedinUrl,
+    ...(socialLinks ?? {}),
+  };
+  const socialEntries = Object.entries(mergedSocials).filter(([, href]) => Boolean(href));
 
   return (
-    <footer className="border-t border-border/60">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid gap-10 md:grid-cols-[1.2fr_1fr]">
-          <div>
-            <Link href={ROUTES.home} className="text-lg font-semibold tracking-tight">
+    <footer className="border-t border-border bg-card/50 backdrop-blur-xl">
+      <div className="container mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="grid gap-10 md:grid-cols-[1.35fr_1fr]">
+          <div className="space-y-3">
+            <Link href={ROUTES.home} className="inline-block text-lg font-medium tracking-tight text-foreground">
               {siteName}
             </Link>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Building thoughtful digital products with clean architecture, polished UX, and
-              production-ready engineering.
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              Software Developer with {PROFILE.experienceYears.toLowerCase()} of experience building
+              production React, Next.js, Node.js, Python/FastAPI, and PostgreSQL systems.
             </p>
-            {contactEmail ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-sm text-muted-foreground">
               <a
-                href={`mailto:${contactEmail}`}
-                className="mt-4 inline-block text-sm text-accent hover:underline"
+                href={`mailto:${email}`}
+                className="text-foreground transition-colors hover:text-accent"
               >
-                {contactEmail}
+                {email}
               </a>
-            ) : null}
+              <span aria-hidden>·</span>
+              <a
+                href={`tel:${PROFILE.phone.replace(/\s+/g, '')}`}
+                className="font-mono text-xs transition-colors hover:text-foreground"
+              >
+                {PROFILE.phone}
+              </a>
+              <span aria-hidden>·</span>
+              <span>{PROFILE.location}</span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-8">
             <div>
-              <p className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                Navigate
-              </p>
+              <p className="mb-3 font-mono text-xs text-muted-foreground">Navigation</p>
               <ul className="space-y-2">
                 {publicNavigation.map((item) => (
                   <li key={item.href}>
@@ -58,32 +72,38 @@ export function SiteFooter({
               </ul>
             </div>
 
-            {socialEntries.length > 0 ? (
-              <div>
-                <p className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                  Social
-                </p>
-                <ul className="space-y-2">
-                  {socialEntries.map(([label, href]) => (
-                    <li key={label}>
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm capitalize text-muted-foreground transition-colors hover:text-foreground"
-                      >
-                        {label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+            <div>
+              <p className="mb-3 font-mono text-xs text-muted-foreground">Profiles</p>
+              <ul className="space-y-2">
+                {socialEntries.map(([label, href]) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm capitalize text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      {label === 'github' ? 'GitHub' : label === 'linkedin' ? 'LinkedIn' : label}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <Link
+                    href={ROUTES.resume}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    Resume
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} {siteName}. All rights reserved.</p>
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
+          <p>
+            © {new Date().getFullYear()} {siteName}
+          </p>
           <VisitorCount />
         </div>
       </div>

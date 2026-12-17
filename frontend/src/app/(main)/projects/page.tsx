@@ -1,14 +1,18 @@
 import type { Metadata } from 'next';
 
+import { SpatialStagger, SpatialStaggerItem } from '@/components/3d/spatial-reveal';
 import { JsonLd } from '@/components/seo/json-ld';
-import { ProjectCard } from '@/features/public/components/project-card';
-import { PageHero } from '@/features/public/components/page-hero';
+import { PROFILE } from '@/config/profile';
 import { ROUTES } from '@/constants/routes';
+import { ResumeCaseStudiesGrid } from '@/features/public/components/home/resume-case-studies-grid';
+import { PageHero } from '@/features/public/components/page-hero';
+import { ProjectCard } from '@/features/public/components/project-card';
+import { publicApi } from '@/lib/public-api';
 import { buildBreadcrumbSchema, buildCollectionPageSchema } from '@/lib/seo/json-ld';
 import { createStaticPageMetadata } from '@/lib/seo/page-metadata';
-import { publicApi } from '@/lib/public-api';
 
-const description = 'Selected portfolio projects and product builds.';
+const description =
+  'Full-stack web applications, real-time AI platforms, and open-source builds from GitHub.';
 
 export async function generateMetadata(): Promise<Metadata> {
   return createStaticPageMetadata(ROUTES.projects, 'Projects', description);
@@ -30,21 +34,22 @@ export default async function ProjectsPage() {
         ]}
       />
       <PageHero
-        title="Work that ships"
-        description="A curated collection of published projects across product engineering, platforms, and tools."
+        eyebrow="Engineering portfolio"
+        title="Projects & open-source builds"
+        description="Full-stack Next.js, Node.js, PostgreSQL, and AI applications with live deployments and GitHub repositories."
       />
 
-      <section className="container mx-auto px-4 pb-24">
+      <section className="container mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:pb-24">
         {projects.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <SpatialStagger className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <SpatialStaggerItem key={project.id}>
+                <ProjectCard project={project} />
+              </SpatialStaggerItem>
             ))}
-          </div>
+          </SpatialStagger>
         ) : (
-          <div className="glass-panel rounded-2xl p-10 text-center text-sm text-muted-foreground">
-            No published projects yet. Publish projects in the admin CMS to showcase them here.
-          </div>
+          <ResumeCaseStudiesGrid items={PROFILE.githubProjects} />
         )}
       </section>
     </>

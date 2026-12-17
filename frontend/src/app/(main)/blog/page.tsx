@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { SpatialStagger, SpatialStaggerItem } from '@/components/3d/spatial-reveal';
 import { JsonLd } from '@/components/seo/json-ld';
 import { BlogCard } from '@/features/public/components/blog-card';
 import { PageHero } from '@/features/public/components/page-hero';
@@ -8,7 +9,8 @@ import { buildBreadcrumbSchema, buildCollectionPageSchema } from '@/lib/seo/json
 import { createStaticPageMetadata } from '@/lib/seo/page-metadata';
 import { publicApi } from '@/lib/public-api';
 
-const description = 'Articles on engineering, product, and building in production.';
+const description =
+  'Engineering notes on REST & GraphQL API integrations, FastAPI microservices, PostgreSQL reliability, and applied AI.';
 
 export async function generateMetadata(): Promise<Metadata> {
   return createStaticPageMetadata(ROUTES.blog, 'Blog', description);
@@ -30,20 +32,23 @@ export default async function BlogPage() {
         ]}
       />
       <PageHero
-        title="Thinking in public"
-        description="Long-form notes on architecture, delivery, and the craft of building software."
+        eyebrow="Engineering writing"
+        title="Notes from shipping in production"
+        description="Deep dives on multi-API synchronization, FastAPI automation, PostgreSQL data consistency, and applied AI."
       />
 
-      <section className="container mx-auto px-4 pb-24">
+      <section className="container mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:pb-24">
         {posts.length > 0 ? (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <SpatialStagger className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {posts.map((post) => (
-              <BlogCard key={post.id} post={post} />
+              <SpatialStaggerItem key={post.id}>
+                <BlogCard post={post} />
+              </SpatialStaggerItem>
             ))}
-          </div>
+          </SpatialStagger>
         ) : (
-          <div className="glass-panel rounded-2xl p-10 text-center text-sm text-muted-foreground">
-            Published blog posts will appear here.
+          <div className="surface-card rounded-2xl p-10 text-center text-sm text-muted-foreground">
+            Published engineering articles will appear here once live in the CMS.
           </div>
         )}
       </section>

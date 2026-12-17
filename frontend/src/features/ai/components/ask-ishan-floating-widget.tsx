@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { Sparkles, X } from 'lucide-react';
+import { MessageSquare, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -42,7 +42,7 @@ export function AskIshanFloatingWidget() {
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-auto mb-4 w-[min(100vw-2rem,400px)] origin-bottom-right"
           >
             <AskIshanChat
@@ -66,18 +66,18 @@ export function AskIshanFloatingWidget() {
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
           className={cn(
-            'h-14 gap-2 rounded-full px-4 text-white shadow-lg transition-shadow hover:bg-accent/90 hover:shadow-xl sm:px-5'
+            'h-12 gap-2 rounded-full px-4 shadow-lg transition-shadow hover:shadow-xl sm:h-13 sm:px-5'
           )}
         >
           {open ? (
             <>
-              <X className="h-5 w-5" />
-              <span className="hidden font-medium sm:inline">Close</span>
+              <X className="h-4 w-4" strokeWidth={1.5} />
+              <span className="hidden text-sm font-medium sm:inline">Close</span>
             </>
           ) : (
             <>
-              <Sparkles className="h-5 w-5" />
-              <span className="font-medium">Ask Ishan AI</span>
+              <MessageSquare className="h-4 w-4" strokeWidth={1.5} />
+              <span className="text-sm font-medium">Ask Ishan AI</span>
             </>
           )}
         </Button>

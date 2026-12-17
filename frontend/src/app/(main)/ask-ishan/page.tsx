@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return createStaticPageMetadata(
     ROUTES.askIshan,
     'Ask Ishan AI',
-    'Chat with an AI assistant — ask about Ishan\'s portfolio or get general dev help and answers.'
+    'Ask about Ishan Ahmad Siddiqui’s 2+ years of engineering experience, projects, stack, and services.'
   );
 }
 
@@ -17,10 +17,11 @@ export default function AskIshanPage() {
   return (
     <>
       <PageHero
-        title="Questions answered instantly"
-        description="Chat with an AI assistant — ask about Ishan's portfolio, services, and projects, or get general development help."
+        eyebrow="AI assistant"
+        title="Ask Ishan AI"
+        description="Ask about my 2+ years of experience, marketplace & FastAPI projects, technical stack, or general engineering questions."
       />
-      <section className="container mx-auto max-w-4xl px-4 pb-24">
+      <section className="container mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:pb-24">
         <AskIshanChat />
       </section>
     </>

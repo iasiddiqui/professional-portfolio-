@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { MediaImage } from '@/components/media/media-image';
-import { ArrowUpRight, Github, Globe } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
+import { Tilt3DCard } from '@/components/3d/tilt-3d-card';
+import { MediaImage } from '@/components/media/media-image';
 import { ROUTES } from '@/constants/routes';
 import type { PublicProjectSummary } from '@/features/public/types/public.types';
 import { resolveMediaUrl } from '@/lib/media-url';
@@ -17,83 +17,97 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
   const thumbnail = resolveMediaUrl(project.thumbnail?.url ?? null);
 
   return (
-    <article
-      className={cn(
-        'group glass-panel relative overflow-hidden rounded-2xl transition-all duration-300 hover:border-border hover:shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_20px_50px_-20px_rgba(0,0,0,0.5)]',
-        className
-      )}
-    >
-      <Link href={ROUTES.project(project.slug)} className="block">
-        <div className="relative aspect-[16/10] overflow-hidden bg-muted/30">
+    <Tilt3DCard className={cn('flex flex-col overflow-hidden', className)}>
+      <article className="flex h-full flex-col justify-between">
+        <Link href={ROUTES.project(project.slug)} className="flex flex-1 flex-col">
           {thumbnail ? (
-            <MediaImage
-              src={thumbnail}
-              alt={project.thumbnail?.alt ?? project.title}
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-              sizes="(max-width: 768px) 100vw, 50vw"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-              {project.title}
+            <div className="relative aspect-[16/10] shrink-0 overflow-hidden border-b border-border bg-muted/30">
+              <MediaImage
+                src={thumbnail}
+                alt={project.thumbnail?.alt ?? project.title}
+                fill
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                sizes="(max-width: 768px) 100vw, 33vw"
+              />
             </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
-        </div>
+          ) : null}
 
-        <div className="space-y-4 p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              {project.category ? (
-                <p className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
-                  {project.category.name}
-                </p>
-              ) : null}
-              <h3 className="text-xl font-semibold tracking-tight">{project.title}</h3>
+          <div className="flex flex-1 flex-col justify-between gap-5 p-6">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-mono text-xs text-accent">
+                  {project.category?.name ?? 'Project'}
+                </span>
+                {project.featured ? (
+                  <span className="rounded-md border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[11px] text-accent">
+                    Featured
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-lg font-medium leading-snug tracking-tight text-foreground">
+                  {project.title}
+                </h3>
+                <ArrowUpRight
+                  className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+                  strokeWidth={1.5}
+                />
+              </div>
+
+              <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                {project.shortDescription}
+              </p>
             </div>
-            <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {project.techStack.slice(0, 4).map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-md border border-border bg-secondary/60 px-2.5 py-1 font-mono text-xs text-muted-foreground"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
           </div>
+        </Link>
 
-          <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-            {project.shortDescription}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-6 py-3.5">
+          <Link
+            href={ROUTES.project(project.slug)}
+            className="inline-flex items-center gap-1 text-xs font-medium text-foreground transition-colors hover:text-accent"
+          >
+            Case study
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+          </Link>
 
-          <div className="flex flex-wrap gap-2">
-            {project.techStack.slice(0, 4).map((tech) => (
-              <Badge key={tech} variant="secondary" className="rounded-full px-2.5 py-0.5 text-xs">
-                {tech}
-              </Badge>
-            ))}
+          <div className="flex items-center gap-4">
+            {project.liveUrl ? (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent transition-colors hover:underline"
+              >
+                Live
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </a>
+            ) : null}
+            {project.githubUrl ? (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                GitHub
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </a>
+            ) : null}
           </div>
         </div>
-      </Link>
-
-      {(project.liveUrl || project.githubUrl) && (
-        <div className="flex gap-2 border-t border-border/60 px-6 py-3">
-          {project.liveUrl ? (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Globe className="h-3.5 w-3.5" />
-              Live
-            </a>
-          ) : null}
-          {project.githubUrl ? (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Github className="h-3.5 w-3.5" />
-              Code
-            </a>
-          ) : null}
-        </div>
-      )}
-    </article>
+      </article>
+    </Tilt3DCard>
   );
 }
